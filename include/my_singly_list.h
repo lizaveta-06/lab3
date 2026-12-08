@@ -2,16 +2,17 @@
 #include <cstddef>
 #include <stdexcept>
 #include <utility>
-
+//односвязный список
+// почти все как у двусвязного списка, но есть нюансы
 template <typename T>
 class MySinglyList
 {
 private:
     struct Node
     {
-        T data;
-        Node* next;
-        Node(const T& val) : data(val), next(nullptr) {}
+        T data; // данные 
+        Node* next; // указатель только на след узел
+        Node(const T& val) : data(val), next(nullptr) {} // конструктор 
     };
 
 public:
@@ -72,27 +73,27 @@ public:
         return *this;
     }
 
-    void push_back(const T& value)
+    void push_back(const T& value) // добавление в конец
     {
         Node* new_node = new Node(value);
         if (!m_head) {
             m_head = m_tail = new_node;
         } else {
-            m_tail->next = new_node;
-            m_tail = new_node;
+            m_tail->next = new_node; // хвост смотрит на новый узел
+            m_tail = new_node; // новый узел становится хвостом
         }
         ++m_size;
     }
 
-    void insert(size_t pos, const T& value)
+    void insert(size_t pos, const T& value) // вставка на позицию 
     {
         if (pos > m_size) throw std::out_of_range("pos > size");
         
-        if (pos == 0) {
+        if (pos == 0) { // в начало
             Node* new_node = new Node(value);
-            new_node->next = m_head;
-            m_head = new_node;
-            if (m_size == 0) m_tail = new_node;
+            new_node->next = m_head; // новый узел смотрит на старую голову
+            m_head = new_node; // новый узел становится головой 
+            if (m_size == 0) m_tail = new_node; // если был пуст - он же и хвост 
             ++m_size;
             return;
         }
@@ -102,36 +103,38 @@ public:
             return;
         }
 
+        // ищем узел перед которым нужно вставить (pos - 1)
         Node* current = m_head;
         for (size_t i = 0; i < pos - 1; ++i)
             current = current->next;
 
         Node* new_node = new Node(value);
-        new_node->next = current->next;
-        current->next = new_node;
+        new_node->next = current->next; // новый смотрит туда же, куда и текущий
+        current->next = new_node; // текущий смотрит на новый
         ++m_size;
     }
 
-    void erase(size_t pos)
+    void erase(size_t pos) // удаление
     {
         if (pos >= m_size) throw std::out_of_range("pos >= size");
 
-        if (pos == 0) {
+        if (pos == 0) { // если удаляем голову 
             Node* to_delete = m_head;
-            m_head = m_head->next;
-            if (m_size == 1) m_tail = nullptr;
+            m_head = m_head->next; // сдвигаем голову
+            if (m_size == 1) m_tail = nullptr; // если был единственным - хвост в nullptr
             delete to_delete;
             --m_size;
             return;
         }
 
+        // ищем узел перед удаляемым (pos - 1)
         Node* current = m_head;
         for (size_t i = 0; i < pos - 1; ++i)
             current = current->next;
 
-        Node* to_delete = current->next;
-        current->next = to_delete->next;
-        if (to_delete == m_tail) m_tail = current;
+        Node* to_delete = current->next; // удаляемый узел
+        current->next = to_delete->next; // перкидываем указатель через удаляемый
+        if (to_delete == m_tail) m_tail = current; // если удалили хвост - сдвигаем хвост
         delete to_delete;
         --m_size;
     }
